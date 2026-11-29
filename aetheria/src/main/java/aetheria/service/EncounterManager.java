@@ -11,6 +11,10 @@ import aetheria.model.character.Skeleton;
 import aetheria.model.character.Slime;
 import aetheria.model.character.Wolf;
 import aetheria.model.enums.MonsterType;
+import aetheria.model.item.Item;
+import aetheria.model.item.Potion;
+import aetheria.model.item.Weapon;
+import aetheria.util.GameConstants;
 import aetheria.util.Validator;
 
 import java.util.Random;
@@ -24,7 +28,7 @@ public class EncounterManager {
         this(new Random());
     }
 
-    /** Constructor tambahan (di luar UML) agar tes bisa memakai Random ber-seed. */
+    /** Menerima Random agar encounter dan drop dapat diuji secara deterministik. */
     public EncounterManager(Random random) {
         this.random = Validator.requireNonNull(random, "random");
     }
@@ -48,5 +52,21 @@ public class EncounterManager {
         MonsterType[] types = MonsterType.values();
         MonsterType picked = types[random.nextInt(types.length)];
         return generateMonster(picked, heroLevel);
+    }
+
+    /** Mengundi satu drop setelah kemenangan. Mengembalikan null bila tidak ada drop. */
+    public Item rollDrop(Monster monster) {
+        Validator.requireNonNull(monster, "monster");
+        if (monster.isAlive() || random.nextDouble() >= GameConstants.DROP_CHANCE) {
+            return null;
+        }
+
+        return switch (monster.getType()) {
+            case SLIME -> new Potion("Potion Slime", 8);
+            case GOBLIN -> new Weapon("Pedang Goblin", 1, 6, 1);
+            case MIMIC -> new Weapon("Pedang Harta Mimic", 1, 8, 2);
+            case SKELETON -> new Weapon("Pedang Tulang", 1, 8, 1);
+            case WOLF -> new Potion("Potion Pemburu", 12);
+        };
     }
 }

@@ -19,8 +19,8 @@ class BattleManager {
 }
 class EncounterManager {
   - random : Random
-  - factories : Map<MonsterType, Function<Integer, Monster>>
   + EncounterManager()
+  + EncounterManager(random: Random)
   + generateMonster(type: MonsterType, heroLevel: int) : Monster
   + generateRandomMonster(heroLevel: int) : Monster
   + rollDrop(monster: Monster) : Item
@@ -46,6 +46,12 @@ EncounterManager ..> Monster : <<create>>
 EncounterManager ..> MonsterType
 EncounterManager ..> Item : <<create>>
 EncounterManager ..> GameConstants : <<uses>>
+
+note right of EncounterManager
+  rollDrop() dipanggil setelah menang.
+  Monster hidup atau undian gagal menghasilkan null.
+  Peluang drop 30% per kemenangan.
+end note
 
 note bottom of BattleManager
   Semua method mengembalikan String log.
