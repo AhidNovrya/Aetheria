@@ -15,30 +15,32 @@ enum HeroClass {
   SORCERER
   WARLOCK
   WIZARD
+  - displayName : String
   - hitDie : int
   - primaryAbility : Ability
-  - HeroClass(hitDie: int, primary: Ability)
+  - abilityPriority : Ability[]
+  - HeroClass(displayName: String, hitDie: int, primaryAbility: Ability, abilityPriority: Ability[])
   + getDisplayName() : String
   + getHitDie() : int
   + getPrimaryAbility() : Ability
+  + getAbilityPriority() : Ability[]
 }
 enum HeroRace {
   HUMAN
   ELF
   DWARF
-  - abilityBonuses : EnumMap<Ability, Integer>
-  - HeroRace(bonuses: Map<Ability, Integer>)
+  - displayName : String
+  - HeroRace(displayName: String)
   + getDisplayName() : String
-  + getAbilityBonus(ability: Ability) : int
+  + {abstract} getBonusFor(ability: Ability) : int
 }
 enum Ability {
-  STRENGTH
-  DEXTERITY
-  CONSTITUTION
-  INTELLIGENCE
-  WISDOM
-  CHARISMA
-  + getAbbreviation() : String
+  STR
+  DEX
+  CON
+  INT
+  WIS
+  CHA
 }
 HeroClass ..> Ability
 HeroRace ..> Ability

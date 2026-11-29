@@ -24,6 +24,44 @@ public class CharacterAndHeroTest {
     }
 
     @Test
+    void statusDurasiTidakPositifDitolak() {
+        Fighter hero = new Fighter("Rana", HeroRace.HUMAN);
+
+        assertThrows(IllegalArgumentException.class, () -> hero.addStatus(StatusType.POISON, 0));
+        assertThrows(IllegalArgumentException.class, () -> hero.addStatus(StatusType.BURN, -1));
+        assertFalse(hero.hasStatus(StatusType.POISON));
+        assertEquals(0, hero.tickStatusEffects());
+        assertEquals(hero.getMaxHp(), hero.getHp());
+    }
+
+    @Test
+    void statusMelaporkanDamageAktualSaatHpTinggalSatu() {
+        Fighter hero = new Fighter("Rana", HeroRace.HUMAN);
+        hero.takeDamage(hero.getMaxHp() - 1);
+        hero.addStatus(StatusType.BURN, 1);
+        hero.addStatus(StatusType.POISON, 1);
+
+        assertEquals(1, hero.tickStatusEffects());
+        assertEquals(0, hero.getHp());
+        assertFalse(hero.isAlive());
+        assertFalse(hero.hasStatus(StatusType.BURN));
+        assertFalse(hero.hasStatus(StatusType.POISON));
+    }
+
+    @Test
+    void skillDenganTargetNullMenjagaSlotUntukTargetValid() throws SkillAlreadyUsedException {
+        Fighter hero = new Fighter("Rana", HeroRace.HUMAN);
+        Fighter target = new Fighter("Target", HeroRace.HUMAN);
+
+        assertThrows(IllegalArgumentException.class, () -> hero.useSkill(null));
+        assertFalse(hero.isSkillUsed());
+
+        assertTrue(hero.useSkill(target).contains(hero.getSkillName()));
+        assertTrue(hero.isSkillUsed());
+        assertThrows(SkillAlreadyUsedException.class, () -> hero.useSkill(target));
+    }
+
+    @Test
     @DisplayName("Semua 36 kombinasi HeroClass x HeroRace dapat dibuat tanpa error")
     void testAllThirtySixCombinations() {
         HeroRace[] races = HeroRace.values();

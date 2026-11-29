@@ -4,6 +4,7 @@ import aetheria.model.ability.Damageable;
 import aetheria.model.enums.Ability;
 import aetheria.model.enums.FormType;
 import aetheria.model.enums.StatusType;
+import aetheria.model.exception.SkillAlreadyUsedException;
 import aetheria.util.DndRules;
 import aetheria.util.Dice;
 import aetheria.util.Validator;
@@ -14,15 +15,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Kelas dasar abstrak untuk semua karakter (hero dan monster) di Aetheria.
- *
- * CATATAN PENYIMPANGAN dari puml 02_Character_dan_Hero:
- * 1. Constructor diubah dari Character(name,hp,atk,def) menjadi
- *    Character(name, abilityScores, maxHp) agar mendukung sistem D&D 5e.
- * 2. Field attackPower dan defense dari puml tetap ada tapi bersifat derived.
- * 3. Method getArmorClass(), getAttackBonus(), rollDamage(boolean) ditambahkan
- *    karena diperlukan kontrak §8 brief (dipanggil BattleManager).
- * 4. Ini tidak ada di puml tapi dibutuhkan sistem D&D.
+ * Kelas dasar abstrak yang mengelola HP, skor kemampuan, status, dan form karakter.
  */
 public abstract class Character implements Damageable {
 
@@ -182,16 +175,21 @@ public abstract class Character implements Damageable {
     }
 
     /** Skill aktif karakter. Diimplementasikan masing-masing subkelas. */
-    public abstract String useSkill(Character target) throws aetheria.model.exception.SkillAlreadyUsedException;
+    public abstract String useSkill(Character target) throws SkillAlreadyUsedException;
 
     // ─── Efek status ────────────────────────────────────────────────────────
 
     /**
      * Menambahkan atau memperbarui efek status.
      * @param type   jenis status (BURN, POISON, ROOT)
-     * @param turns  durasi dalam ronde
+     * @param turns  durasi positif dalam ronde
+     * @throws IllegalArgumentException bila tipe null atau durasi kurang dari 1 ronde
      */
     public void addStatus(StatusType type, int turns) {
+        Validator.requireNonNull(type, "type");
+        if (turns <= 0) {
+            throw new IllegalArgumentException("Durasi status harus minimal 1 ronde.");
+        }
         statuses.put(type, turns);
     }
 
@@ -217,15 +215,10 @@ public abstract class Character implements Damageable {
             StatusType type = entry.getKey();
             int remaining   = entry.getValue();
 
-            // Proses damage efek
             if (type == StatusType.BURN) {
-                int dmg = Dice.roll(1, 4);
-                takeDamage(dmg);
-                totalDamage += dmg;
+                totalDamage += takeDamage(Dice.roll(1, 4));
             } else if (type == StatusType.POISON) {
-                int dmg = Dice.roll(1, 6);
-                takeDamage(dmg);
-                totalDamage += dmg;
+                totalDamage += takeDamage(Dice.roll(1, 6));
             }
             // ROOT: tidak damage, durasi saja berkurang
 
