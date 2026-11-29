@@ -5,11 +5,6 @@ package aetheria.model.enums;
  * Setiap class menyimpan: nama tampilan, hit die (sisi dadu HP),
  * kemampuan utama (D&D primary ability), dan urutan prioritas
  * pembagian standard array {15,14,13,12,10,8}.
- *
- * CATATAN PENYIMPANGAN dari puml 01_Enum_dan_Interface:
- * Puml hanya mendeklarasikan getDisplayName(). Method getHitDie(),
- * getPrimaryAbility(), dan getAbilityPriority() ditambahkan karena
- * dibutuhkan oleh sistem D&D 5e (brief §7) dan tidak ada di puml.
  */
 public enum HeroClass {
 

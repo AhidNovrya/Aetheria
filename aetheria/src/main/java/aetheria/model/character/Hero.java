@@ -1,7 +1,6 @@
 package aetheria.model.character;
 
 import aetheria.model.enums.Ability;
-import aetheria.model.enums.FormType;
 import aetheria.model.enums.HeroClass;
 import aetheria.model.enums.HeroRace;
 import aetheria.model.exception.InsufficientGoldException;
@@ -15,17 +14,7 @@ import aetheria.util.Validator;
 import java.util.EnumMap;
 
 /**
- * Kelas abstrak untuk semua hero yang bisa dimainkan di Aetheria.
- * Mengimplementasikan sistem leveling D&D 5e.
- *
- * CATATAN PENYIMPANGAN dari puml 02_Character_dan_Hero:
- * 1. Constructor Hero(name,heroClass,race) tanpa hp/atk/def; stat dihitung
- *    dari buildAbilityScores() dan hit die class.
- * 2. buildAbilityScores() di puml disebut applyRaceBonuses() dan private;
- *    di implementasi ini nama metode diubah menjadi buildAbilityScores
- *    (private static) agar bisa dipanggil dari super() chain.
- * 3. getArmorClass(), getAttackBonus(), rollDamage() ditambahkan
- *    per kontrak §8 brief.
+ * Kelas abstrak hero yang mengelola leveling D&D 5e, inventory, dan slot skill.
  */
 public abstract class Hero extends Character {
 
@@ -111,10 +100,14 @@ public abstract class Hero extends Character {
     /** Nama skill aktif hero. */
     public abstract String getSkillName();
 
+    /** Menjalankan skill satu kali per battle. Slot dipakai setelah efek berhasil dijalankan. */
     @Override
     public final String useSkill(Character target) throws SkillAlreadyUsedException {
-        markSkillUsed();
-        return performSkill(target);
+        requireUnusedSkill();
+        Validator.requireNonNull(target, "target");
+        String result = performSkill(target);
+        skillUsed = true;
+        return result;
     }
 
     /** Logika skill spesifik per subkelas hero. */
@@ -236,10 +229,14 @@ public abstract class Hero extends Character {
      * @throws SkillAlreadyUsedException bila skill sudah dipakai sebelumnya
      */
     public void markSkillUsed() throws SkillAlreadyUsedException {
+        requireUnusedSkill();
+        skillUsed = true;
+    }
+
+    private void requireUnusedSkill() throws SkillAlreadyUsedException {
         if (skillUsed) {
             throw new SkillAlreadyUsedException(getSkillName());
         }
-        skillUsed = true;
     }
 
     /** Mereset flag skill (dipanggil BattleManager di awal battle). */

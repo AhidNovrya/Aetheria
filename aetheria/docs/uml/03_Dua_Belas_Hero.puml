@@ -11,7 +11,7 @@ interface LifeStealer <<reference>>
 interface StatusInflictor <<reference>>
 
 class Barbarian {
-  - skillName : String = "Raging Strike"
+  - {static} SKILL_NAME : String = "Raging Strike"
   + Barbarian(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -19,7 +19,7 @@ class Barbarian {
   + performPhysicalSkill(target: Character) : String
 }
 class Bard {
-  - skillName : String = "Inspiring Tune"
+  - {static} SKILL_NAME : String = "Inspiring Tune"
   + Bard(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -28,7 +28,7 @@ class Bard {
   + healTarget(target: Character) : String
 }
 class Cleric {
-  - skillName : String = "Healing Word"
+  - {static} SKILL_NAME : String = "Healing Word"
   + Cleric(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -37,7 +37,7 @@ class Cleric {
   + healTarget(target: Character) : String
 }
 class Druid {
-  - skillName : String = "Wild Shape"
+  - {static} SKILL_NAME : String = "Wild Shape"
   + Druid(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -48,7 +48,7 @@ class Druid {
   + revertForm() : String
 }
 class Fighter {
-  - skillName : String = "Power Strike"
+  - {static} SKILL_NAME : String = "Power Strike"
   + Fighter(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -56,7 +56,7 @@ class Fighter {
   + performPhysicalSkill(target: Character) : String
 }
 class Monk {
-  - skillName : String = "Flurry of Blows"
+  - {static} SKILL_NAME : String = "Flurry of Blows"
   + Monk(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -64,7 +64,7 @@ class Monk {
   + performPhysicalSkill(target: Character) : String
 }
 class Paladin {
-  - skillName : String = "Divine Smite"
+  - {static} SKILL_NAME : String = "Divine Smite"
   + Paladin(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -74,7 +74,7 @@ class Paladin {
   + healTarget(target: Character) : String
 }
 class Ranger {
-  - skillName : String = "Precise Shot"
+  - {static} SKILL_NAME : String = "Precise Shot"
   + Ranger(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -83,7 +83,7 @@ class Ranger {
   + performPhysicalSkill(target: Character) : String
 }
 class Rogue {
-  - skillName : String = "Sneak Attack"
+  - {static} SKILL_NAME : String = "Sneak Attack"
   + Rogue(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -92,7 +92,7 @@ class Rogue {
   + applyStatus(target: Character) : String
 }
 class Sorcerer {
-  - skillName : String = "Chaos Bolt"
+  - {static} SKILL_NAME : String = "Chaos Bolt"
   + Sorcerer(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -101,7 +101,7 @@ class Sorcerer {
   + applyStatus(target: Character) : String
 }
 class Warlock {
-  - skillName : String = "Eldritch Blast"
+  - {static} SKILL_NAME : String = "Eldritch Blast"
   + Warlock(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void
@@ -110,7 +110,7 @@ class Warlock {
   + drainLife(target: Character) : String
 }
 class Wizard {
-  - skillName : String = "Fireball"
+  - {static} SKILL_NAME : String = "Fireball"
   + Wizard(name: String, race: HeroRace)
   # performSkill(target: Character) : String
   # applyLevelUpGrowth() : void

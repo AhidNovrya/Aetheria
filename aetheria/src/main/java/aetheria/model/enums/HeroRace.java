@@ -6,11 +6,6 @@ package aetheria.model.enums;
  *   Human  : +1 ke semua kemampuan
  *   Elf    : +2 DEX
  *   Dwarf  : +2 CON
- *
- * CATATAN PENYIMPANGAN dari puml 01_Enum_dan_Interface:
- * Puml mendefinisikan bonusHp/bonusAttack/bonusDefense (sistem lama).
- * Brief §7 menggantinya dengan bonus per-ability D&D 5e.
- * Method getBonusFor(Ability) menggantikan getBonusHp/getBonusAttack/getBonusDefense.
  */
 public enum HeroRace {
 

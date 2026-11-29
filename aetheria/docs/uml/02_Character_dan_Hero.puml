@@ -6,34 +6,37 @@ abstract class Character {
   - name : String
   - hp : int
   - maxHp : int
-  - armorClass : int
   - abilityScores : EnumMap<Ability, Integer>
   - statuses : EnumMap<StatusType, Integer>
   - form : FormType = NORMAL
   - formAttackBonus : int
-  - formArmorBonus : int
-  # Character(name: String, scores: Map<Ability, Integer>, maxHp: int, armorClass: int)
+  - formDefenseBonus : int
+  # Character(name: String, abilityScores: EnumMap<Ability, Integer>, maxHp: int)
   + getName() : String
   + getHp() : int
   + getMaxHp() : int
-  + getArmorClass() : int
+  + {abstract} getArmorClass() : int
   + getAbilityScore(ability: Ability) : int
   + getModifier(ability: Ability) : int
   + {abstract} getProficiencyBonus() : int
   + getAbilityScoreMap() : Map<Ability, Integer>
+  # getAbilityScores() : EnumMap<Ability, Integer>
   + isAlive() : boolean
   + {abstract} getAttackBonus() : int
   + {abstract} rollDamage(critical: boolean) : int
   + attack(target: Character) : int
   + takeDamage(damage: int) : int
   + heal(amount: int) : int
+  # increaseMaxHp(hpBonus: int) : void
   + {abstract} useSkill(target: Character) : String <<throws SkillAlreadyUsedException>>
   + addStatus(type: StatusType, turns: int) : void
   + hasStatus(type: StatusType) : boolean
   + tickStatusEffects() : int
   + clearBattleEffects() : void
   + getForm() : FormType
-  # setForm(form: FormType, atkBonus: int, acBonus: int) : void
+  # getFormAttackBonus() : int
+  # getFormDefenseBonus() : int
+  # setForm(newForm: FormType, atkBonus: int, defBonus: int) : void
   # healBy(target: Character, base: int) : int
 }
 
@@ -46,29 +49,35 @@ abstract class Hero {
   - heroClass : HeroClass
   - race : HeroRace
   # Hero(name: String, heroClass: HeroClass, race: HeroRace)
-  - buildAbilityScores(heroClass: HeroClass, race: HeroRace) : Map<Ability, Integer>
-  - {static} initialMaxHp(heroClass: HeroClass, conMod: int) : int
+  - Hero(name: String, heroClass: HeroClass, race: HeroRace, scores: EnumMap<Ability, Integer>)
+  - {static} buildAbilityScores(heroClass: HeroClass, race: HeroRace) : EnumMap<Ability, Integer>
+  - {static} computeStartingHp(heroClass: HeroClass, scores: EnumMap<Ability, Integer>) : int
   + getHeroClass() : HeroClass
   + getRace() : HeroRace
   + {abstract} getSkillName() : String
-  + useSkill(target: Character) : String <<final>>
+  + useSkill(target: Character) : String <<final, throws SkillAlreadyUsedException>>
   # {abstract} performSkill(target: Character) : String
   + gainExp(amount: int) : int
   + addGold(amount: int) : void
-  + spendGold(amount: int) : void
+  + spendGold(amount: int) : void <<throws InsufficientGoldException>>
+  + getArmorClass() : int
   + getProficiencyBonus() : int
   + getAttackBonus() : int
   + rollDamage(critical: boolean) : int
   - levelUp() : void
   # {abstract} applyLevelUpGrowth() : void
   + isSkillUsed() : boolean
-  + markSkillUsed() : void
+  + markSkillUsed() : void <<throws SkillAlreadyUsedException>>
+  - requireUnusedSkill() : void <<throws SkillAlreadyUsedException>>
   + resetSkill() : void
   + getLevel() : int
   + getExp() : int
   + getExpToNextLevel() : int
   + getGold() : int
   + getInventory() : Inventory
+  # modifierOf(ability: Ability) : int
+  # primaryModifier() : int
+  # levelTier() : int
 }
 
 interface Damageable <<reference>>
@@ -106,12 +115,18 @@ Character ..> Dice : <<uses>>
 Character ..> Validator : <<uses>>
 Hero ..> Validator : <<uses>>
 
+note right of Character
+  Status menerima durasi positif.
+  Tick melaporkan HP yang benar-benar hilang.
+end note
+
 note bottom of Hero
   Aturan D&D 5e:
   - HP level 1 = hit die class (maks) + modifier CON
   - Tiap level naik: rata-rata hit die + modifier CON (minimal 1)
   - Proficiency bonus dari level, XP naik level dari tabel XP D&D
   - AC = 10 + modifier DEX (+ bonus form)
-  - Serangan = d20 + proficiency + modifier kemampuan utama vs AC lawan
+  - Serangan = d20 + proficiency + modifier utama + bonus weapon + bonus form vs AC lawan
+  - Slot skill dipakai setelah efek berhasil dijalankan
 end note
 @enduml
