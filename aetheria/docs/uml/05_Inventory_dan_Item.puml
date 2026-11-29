@@ -7,7 +7,7 @@ abstract class Item {
   # Item(name: String)
   + getName() : String
   + {abstract} getDescription() : String
-  + {abstract} use(hero: Hero) : void
+  + {abstract} use(hero: Hero) : void <<throws ItemNotUsableException>>
   + {abstract} isConsumable() : boolean
 }
 class Weapon {
@@ -19,7 +19,7 @@ class Weapon {
   + getDamageDieSides() : int
   + getBonusAttack() : int
   + getDescription() : String
-  + use(hero: Hero) : void
+  + use(hero: Hero) : void <<throws ItemNotUsableException>>
   + isConsumable() : boolean
 }
 class Potion {
@@ -27,24 +27,25 @@ class Potion {
   + Potion(name: String, healAmount: int)
   + getHealAmount() : int
   + getDescription() : String
-  + use(hero: Hero) : void
+  + use(hero: Hero) : void <<throws ItemNotUsableException>>
   + isConsumable() : boolean
 }
 class Inventory {
   - items : List<Item>
   - equippedWeapon : Weapon
-  + addItem(item: Item) : void
+  + addItem(item: Item) : void <<throws InventoryFullException>>
   + removeItem(item: Item) : boolean
   + getItems() : List<Item>
   + getConsumables() : List<Item>
   + getSortedItems(cmp: Comparator<Item>) : List<Item>
-  + useItem(item: Item, hero: Hero) : void
-  + equipWeapon(weapon: Weapon) : void
+  + useItem(item: Item, hero: Hero) : void <<throws ItemNotUsableException>>
+  + equipWeapon(weapon: Weapon) : void <<throws ItemNotUsableException>>
   + getEquippedWeapon() : Weapon
   + getWeaponBonus() : int
   + getEquippedDamageDice() : int[]
   + isFull() : boolean
   + size() : int
+  - indexOfItem(item: Item) : int
 }
 
 abstract class Hero <<reference>>
@@ -67,6 +68,7 @@ note right of Inventory
   Aturan pemanggilan (hindari siklus):
   Controller -> Inventory.useItem() -> Item.use(hero)
   Weapon.use() hanya memanggil inventory.equipWeapon(this);
-  Inventory tidak memanggil balik Item.use().
+  equipWeapon() hanya mengganti referensi senjata aktif.
+  Potion dihapus setelah use() berhasil memulihkan HP.
 end note
 @enduml
